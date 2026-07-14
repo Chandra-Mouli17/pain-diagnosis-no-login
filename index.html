@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physio Diagnosis Assessment</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOGIN PAGE REMOVED: app opens directly -->
+  <section class="login-page hidden" id="loginPage" style="display:none;"></section>
+
+<!-- HEADER -->
+  <header class="header" id="appHeader">
+    <div class="logo">
+      <div class="logo-mark"><img src="logo.png" alt="Pain Diagnosis Logo" class="brand-logo-image"></div>
+      <div>
+        <h1>Physio Diagnosis</h1>
+        <p>Physiotherapy Patient Assessment System</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span class="current-user" id="currentUserLabel"></span>
+      <button type="button" class="new-patient-btn" onclick="startNewPatient()" title="Clear the form and start a new patient assessment">🔄 New Patient</button>
+      <button type="button" class="save-patient-btn" onclick="savePatientRecord()">💾 Save Patient</button>
+    </div>
+  </header>
+
+  <!-- STEP NAVIGATION -->
+  <nav class="step-nav" id="stepNav">
+    <div class="flow-panel-top">
+      <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleAssessmentSidebar()" title="Show Assessment Flow" aria-label="Show assessment flow">
+        <span class="flow-toggle-icon">☰</span>
+      </button>
+      <div class="flow-title-wrap">
+        <span>Assessment Flow</span>
+        <strong>Clinical Steps</strong>
+      </div>
+    </div>
+
+    <button class="step-btn active" onclick="goToStep(1)">1. Personal Info</button>
+    <button class="step-btn" onclick="goToStep(2)">2. Pain Mapping Chart</button>
+    <button class="step-btn" onclick="goToStep(3)">3. Physical Assessment</button>
+    <button class="step-btn" onclick="goToStep(4)">4. Warning Signs</button>
+    <button class="step-btn patients-nav-btn" onclick="openPatientsPanel()">📁 Patient Records <span id="patientCountBadge" class="patient-count-badge">0</span></button>
+  </nav>
+
+  <!-- SAVE TOAST -->
+  <div class="save-toast" id="saveToast"></div>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main-layout" id="mainApp">
+
+    <!-- FORM AREA -->
+    <section class="form-area">
+
+      <!-- PAGE 1 -->
+      <section class="step-page active" id="step1">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">👤</div>
+            <div>
+              <h2>Personal Info</h2>
+              <p>Basic patient information and condition history</p>
+            </div>
+          </div>
+
+        <div class="form-grid">
+  <div class="form-group">
+    <label>Patient Name</label>
+    <input type="text" id="patientName" placeholder="Enter full name">
+  </div>
+
+  <div class="form-group">
+    <label>Patient ID</label>
+    <input type="text" id="patientId" placeholder="Enter patient ID manually">
+  </div>
+
+  <div class="form-group">
+    <label>Age</label>
+    <input type="number" placeholder="Enter age">
+  </div>
+
+  <div class="form-group">
+    <label>Gender</label>
+    <select>
+      <option>Select gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Occupation</label>
+    <input type="text" placeholder="e.g. Student, Teacher, Engineer">
+  </div>
+
+  <div class="form-group">
+    <label>Activity Level</label>
+    <select>
+      <option>Select activity level</option>
+      <option>Sedentary</option>
+      <option>Light Active</option>
+      <option>Moderately Active</option>
+      <option>Active</option>
+      <option>Athletic</option>
+    </select>
+  </div>
+
+  <div class="form-group full center-field">
+    <label>Chief Concern</label>
+    <textarea placeholder="Describe the patient's main problem"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>Onset Type</label>
+    <select>
+      <option>Select onset type</option>
+      <option>Sudden</option>
+      <option>Traumatic</option>
+      <option>Gradual</option>
+      <option>Insidious</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Duration</label>
+    <select>
+      <option>Select duration</option>
+      <option>Acute (0 - 1 week)</option>
+      <option>Sub-acute (2 - 4 weeks)</option>
+      <option>Chronic (&gt; 4 weeks)</option>
+    </select>
+  </div>
+</div>
+        </div>
+
+        <div class="nav-footer">
+          <span></span>
+          <button class="btn primary" onclick="validateAndGo(1, 2)">Next →</button>
+        </div>
+      </section>
+
+      <!-- PAGE 2 -->
+      <section class="step-page" id="step2">
+
+        <!-- MAIN TITLE CARD -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">🗺️</div>
+            <div>
+              <h2>Pain Mapping Chart</h2>
+              <p>Pain profile, nature of pain, NPRS score, referral pattern and SIN assessment</p>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- PAIN PROFILE -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">📊</div>
+            <div>
+              <h2>Pain Profile</h2>
+              <p>Pain side, referral, character, aggravating and relieving factors</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+  <label>Body Region / Specific Part</label>
+
+  <select id="bodyRegion" onchange="updatePainAreaLabel()" style="display:none;">
+    <option value="">Select body region / specific part</option>
+
+    <optgroup label="1. Neck">
+      <option value="neck_anterior">Anterior neck</option>
+      <option value="neck_posterior">Posterior neck</option>
+      <option value="neck_lateral">Lateral neck</option>
+    </optgroup>
+
+    <optgroup label="2. Shoulder">
+      <option value="shoulder_anterior">Anterior shoulder</option>
+      <option value="shoulder_posterior">Posterior shoulder</option>
+      <option value="shoulder_lateral">Lateral shoulder</option>
+      <option value="shoulder_superior">Superior shoulder</option>
+      <option value="shoulder_deep_intraarticular">Deep intra-articular shoulder pain</option>
+    </optgroup>
+
+    <optgroup label="3. Elbow">
+      <option value="elbow_anterior">Anterior elbow</option>
+      <option value="elbow_posterior">Posterior elbow</option>
+      <option value="elbow_medial">Medial elbow</option>
+      <option value="elbow_lateral">Lateral elbow</option>
+    </optgroup>
+
+    <optgroup label="4. Wrist">
+      <option value="wrist_radial">Radial wrist (thumb side)</option>
+      <option value="wrist_ulnar">Ulnar wrist (little finger side)</option>
+      <option value="wrist_volar">Volar (palmar) wrist</option>
+      <option value="wrist_dorsal">Dorsal wrist</option>
+      <option value="wrist_diffuse">Diffuse wrist pain</option>
+    </optgroup>
+
+    <optgroup label="5. Hand">
+      <option value="hand_thenar">Thenar region</option>
+      <option value="hand_hypothenar">Hypothenar region</option>
+      <option value="hand_mcp">MCP joints</option>
+      <option value="hand_pip">PIP joints</option>
+      <option value="hand_dip">Distal interphalangeal (DIP) joints</option>
+    </optgroup>
+
+    <optgroup label="6. Trunk">
+      <option value="trunk_anterior_chest">Anterior chest pain</option>
+      <option value="trunk_upper_thoracic">Upper thoracic pain</option>
+      <option value="trunk_mid_thoracic">Mid-thoracic pain</option>
+      <option value="trunk_lower_thoracic">Lower thoracic pain</option>
+      <option value="trunk_lumbar">Lumbar pain</option>
+      <option value="trunk_sacroiliac">Sacroiliac pain</option>
+    </optgroup>
+
+    <optgroup label="7. Hip">
+      <option value="hip_anterior">Anterior hip</option>
+      <option value="hip_lateral">Lateral hip</option>
+      <option value="hip_posterior">Posterior hip</option>
+      <option value="hip_deep_groin">Deep groin pain</option>
+    </optgroup>
+
+    <optgroup label="8. Knee">
+      <option value="knee_anterior">Anterior knee</option>
+      <option value="knee_medial">Medial knee</option>
+      <option value="knee_lateral">Lateral knee</option>
+      <option value="knee_posterior">Posterior knee</option>
+      <option value="knee_peripatellar">Peripatellar region</option>
+    </optgroup>
+
+    <optgroup label="9. Foot">
+      <option value="foot_heel">Heel</option>
+      <option value="foot_posterior_heel">Posterior heel</option>
+      <option value="foot_dorsum">Dorsum of foot</option>
+      <option value="foot_forefoot">Forefoot</option>
+      <option value="foot_lateral_border">Lateral border of foot</option>
+      <option value="foot_diffuse">Diffuse foot pain</option>
+    </optgroup>
+
+    <optgroup label="10. Ankle">
+      <option value="ankle_anterior">Anterior</option>
+      <option value="ankle_posterior">Posterior</option>
+      <option value="ankle_medial">Medial</option>
+      <option value="ankle_lateral">Lateral</option>
+      <option value="ankle_retromalleolar">Retromalleolar</option>
+      <option value="ankle_diffuse">Diffuse ankle pain</option>
+    </optgroup>
+  </select>
+
+  <div class="radio-group body-region-primary-group" id="bodyRegionPrimaryGroup">
+    <button type="button" class="radio-pill" data-region="neck" onclick="selectBodyRegionPrimary(this)">Neck</button>
+    <button type="button" class="radio-pill" data-region="shoulder" onclick="selectBodyRegionPrimary(this)">Shoulder</button>
+    <button type="button" class="radio-pill" data-region="elbow" onclick="selectBodyRegionPrimary(this)">Elbow</button>
+    <button type="button" class="radio-pill" data-region="wrist" onclick="selectBodyRegionPrimary(this)">Wrist</button>
+    <button type="button" class="radio-pill" data-region="hand" onclick="selectBodyRegionPrimary(this)">Hand</button>
+    <button type="button" class="radio-pill" data-region="trunk" onclick="selectBodyRegionPrimary(this)">Trunk</button>
+    <button type="button" class="radio-pill" data-region="hip" onclick="selectBodyRegionPrimary(this)">Hip</button>
+    <button type="button" class="radio-pill" data-region="knee" onclick="selectBodyRegionPrimary(this)">Knee</button>
+    <button type="button" class="radio-pill" data-region="foot" onclick="selectBodyRegionPrimary(this)">Foot</button>
+    <button type="button" class="radio-pill" data-region="ankle" onclick="selectBodyRegionPrimary(this)">Ankle</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-neck" data-region="neck" style="display:none;">
+    <button type="button" class="radio-pill" data-value="neck_anterior" onclick="selectBodyRegionPart(this)">Anterior neck</button>
+    <button type="button" class="radio-pill" data-value="neck_posterior" onclick="selectBodyRegionPart(this)">Posterior neck</button>
+    <button type="button" class="radio-pill" data-value="neck_lateral" onclick="selectBodyRegionPart(this)">Lateral neck</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-shoulder" data-region="shoulder" style="display:none;">
+    <button type="button" class="radio-pill" data-value="shoulder_anterior" onclick="selectBodyRegionPart(this)">Anterior shoulder</button>
+    <button type="button" class="radio-pill" data-value="shoulder_posterior" onclick="selectBodyRegionPart(this)">Posterior shoulder</button>
+    <button type="button" class="radio-pill" data-value="shoulder_lateral" onclick="selectBodyRegionPart(this)">Lateral shoulder</button>
+    <button type="button" class="radio-pill" data-value="shoulder_superior" onclick="selectBodyRegionPart(this)">Superior shoulder</button>
+    <button type="button" class="radio-pill" data-value="shoulder_deep_intraarticular" onclick="selectBodyRegionPart(this)">Deep intra-articular shoulder pain</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-elbow" data-region="elbow" style="display:none;">
+    <button type="button" class="radio-pill" data-value="elbow_anterior" onclick="selectBodyRegionPart(this)">Anterior elbow</button>
+    <button type="button" class="radio-pill" data-value="elbow_posterior" onclick="selectBodyRegionPart(this)">Posterior elbow</button>
+    <button type="button" class="radio-pill" data-value="elbow_medial" onclick="selectBodyRegionPart(this)">Medial elbow</button>
+    <button type="button" class="radio-pill" data-value="elbow_lateral" onclick="selectBodyRegionPart(this)">Lateral elbow</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-wrist" data-region="wrist" style="display:none;">
+    <button type="button" class="radio-pill" data-value="wrist_radial" onclick="selectBodyRegionPart(this)">Radial wrist (thumb side)</button>
+    <button type="button" class="radio-pill" data-value="wrist_ulnar" onclick="selectBodyRegionPart(this)">Ulnar wrist (little finger side)</button>
+    <button type="button" class="radio-pill" data-value="wrist_volar" onclick="selectBodyRegionPart(this)">Volar (palmar) wrist</button>
+    <button type="button" class="radio-pill" data-value="wrist_dorsal" onclick="selectBodyRegionPart(this)">Dorsal wrist</button>
+    <button type="button" class="radio-pill" data-value="wrist_diffuse" onclick="selectBodyRegionPart(this)">Diffuse wrist pain</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-hand" data-region="hand" style="display:none;">
+    <button type="button" class="radio-pill" data-value="hand_thenar" onclick="selectBodyRegionPart(this)">Thenar region</button>
+    <button type="button" class="radio-pill" data-value="hand_hypothenar" onclick="selectBodyRegionPart(this)">Hypothenar region</button>
+    <button type="button" class="radio-pill" data-value="hand_mcp" onclick="selectBodyRegionPart(this)">MCP joints</button>
+    <button type="button" class="radio-pill" data-value="hand_pip" onclick="selectBodyRegionPart(this)">PIP joints</button>
+    <button type="button" class="radio-pill" data-value="hand_dip" onclick="selectBodyRegionPart(this)">Distal interphalangeal (DIP) joints</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-trunk" data-region="trunk" style="display:none;">
+    <button type="button" class="radio-pill" data-value="trunk_anterior_chest" onclick="selectBodyRegionPart(this)">Anterior chest pain</button>
+    <button type="button" class="radio-pill" data-value="trunk_upper_thoracic" onclick="selectBodyRegionPart(this)">Upper thoracic pain</button>
+    <button type="button" class="radio-pill" data-value="trunk_mid_thoracic" onclick="selectBodyRegionPart(this)">Mid-thoracic pain</button>
+    <button type="button" class="radio-pill" data-value="trunk_lower_thoracic" onclick="selectBodyRegionPart(this)">Lower thoracic pain</button>
+    <button type="button" class="radio-pill" data-value="trunk_lumbar" onclick="selectBodyRegionPart(this)">Lumbar pain</button>
+    <button type="button" class="radio-pill" data-value="trunk_sacroiliac" onclick="selectBodyRegionPart(this)">Sacroiliac pain</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-hip" data-region="hip" style="display:none;">
+    <button type="button" class="radio-pill" data-value="hip_anterior" onclick="selectBodyRegionPart(this)">Anterior hip</button>
+    <button type="button" class="radio-pill" data-value="hip_lateral" onclick="selectBodyRegionPart(this)">Lateral hip</button>
+    <button type="button" class="radio-pill" data-value="hip_posterior" onclick="selectBodyRegionPart(this)">Posterior hip</button>
+    <button type="button" class="radio-pill" data-value="hip_deep_groin" onclick="selectBodyRegionPart(this)">Deep groin pain</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-knee" data-region="knee" style="display:none;">
+    <button type="button" class="radio-pill" data-value="knee_anterior" onclick="selectBodyRegionPart(this)">Anterior knee</button>
+    <button type="button" class="radio-pill" data-value="knee_medial" onclick="selectBodyRegionPart(this)">Medial knee</button>
+    <button type="button" class="radio-pill" data-value="knee_lateral" onclick="selectBodyRegionPart(this)">Lateral knee</button>
+    <button type="button" class="radio-pill" data-value="knee_posterior" onclick="selectBodyRegionPart(this)">Posterior knee</button>
+    <button type="button" class="radio-pill" data-value="knee_peripatellar" onclick="selectBodyRegionPart(this)">Peripatellar region</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-foot" data-region="foot" style="display:none;">
+    <button type="button" class="radio-pill" data-value="foot_heel" onclick="selectBodyRegionPart(this)">Heel</button>
+    <button type="button" class="radio-pill" data-value="foot_posterior_heel" onclick="selectBodyRegionPart(this)">Posterior heel</button>
+    <button type="button" class="radio-pill" data-value="foot_dorsum" onclick="selectBodyRegionPart(this)">Dorsum of foot</button>
+    <button type="button" class="radio-pill" data-value="foot_forefoot" onclick="selectBodyRegionPart(this)">Forefoot</button>
+    <button type="button" class="radio-pill" data-value="foot_lateral_border" onclick="selectBodyRegionPart(this)">Lateral border of foot</button>
+    <button type="button" class="radio-pill" data-value="foot_diffuse" onclick="selectBodyRegionPart(this)">Diffuse foot pain</button>
+  </div>
+
+  <div class="radio-group body-region-part-group scrollable-body-region options-vertical" id="bodyRegionPart-ankle" data-region="ankle" style="display:none;">
+    <button type="button" class="radio-pill" data-value="ankle_anterior" onclick="selectBodyRegionPart(this)">Anterior</button>
+    <button type="button" class="radio-pill" data-value="ankle_posterior" onclick="selectBodyRegionPart(this)">Posterior</button>
+    <button type="button" class="radio-pill" data-value="ankle_medial" onclick="selectBodyRegionPart(this)">Medial</button>
+    <button type="button" class="radio-pill" data-value="ankle_lateral" onclick="selectBodyRegionPart(this)">Lateral</button>
+    <button type="button" class="radio-pill" data-value="ankle_retromalleolar" onclick="selectBodyRegionPart(this)">Retromalleolar</button>
+    <button type="button" class="radio-pill" data-value="ankle_diffuse" onclick="selectBodyRegionPart(this)">Diffuse ankle pain</button>
+  </div>
+</div>
+            <div class="form-group">
+              <label>Side</label>
+              <div class="radio-group">
+                <button type="button" class="radio-pill active" onclick="selectRadio(this)">Right</button>
+                <button type="button" class="radio-pill" onclick="selectRadio(this)">Left</button>
+                <button type="button" class="radio-pill" onclick="selectRadio(this)">Bilateral</button>
+                <button type="button" class="radio-pill" onclick="selectRadio(this)">Central</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Referral Present?</label>
+              <div class="radio-group">
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">None</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">Sclerotomal</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">Dermatomal</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">Myotomal</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Dermatome Level</label>
+              <div class="radio-group dermatome-region-group">
+                <button type="button" class="radio-pill" onclick="toggleDermatomeRegion(this, 'derm-region-C')">Cervical (C)</button>
+                <button type="button" class="radio-pill" onclick="toggleDermatomeRegion(this, 'derm-region-T')">Thoracic (T)</button>
+                <button type="button" class="radio-pill" onclick="toggleDermatomeRegion(this, 'derm-region-L')">Lumbar (L)</button>
+                <button type="button" class="radio-pill" onclick="toggleDermatomeRegion(this, 'derm-region-S')">Sacral (S)</button>
+              </div>
+
+              <div class="radio-group dermatome-grid" id="derm-region-C" style="display:none;">
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C1</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C2</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C3</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C4</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C5</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C6</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C7</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">C8</button>
+              </div>
+
+              <div class="radio-group dermatome-grid" id="derm-region-T" style="display:none;">
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T1</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T2</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T3</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T4</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T5</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T6</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T7</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T8</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T9</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T10</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T11</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">T12</button>
+              </div>
+
+              <div class="radio-group dermatome-grid" id="derm-region-L" style="display:none;">
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">L1</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">L2</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">L3</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">L4</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">L5</button>
+              </div>
+
+              <div class="radio-group dermatome-grid" id="derm-region-S" style="display:none;">
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">S1</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">S2</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">S3</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">S4</button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">S5</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Character of Pain</label>
+              <div class="radio-group">
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">
+                  Intermittent
+                  <span class="tooltip-text">Pain that comes and goes.</span>
+                </button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">
+                  Constant
+                  <span class="tooltip-text">Pain that is present continuously, even at rest.</span>
+                </button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">
+                  Episodic
+                  <span class="tooltip-text">Pain that occurs in distinct episodes or attacks, often suddenly, with pain-free periods between episodes.</span>
+                </button>
+                <button type="button" class="radio-pill" onclick="toggleOption(this)">
+                  Fluctuating
+                  <span class="tooltip-text">Pain that is always present or frequently present, but its intensity varies over time.</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+         <div class="section-title collapsible-header" onclick="toggleOptionsPanel(this, 'aggravatingFactorsPanel')">
+  <span>Aggravating Factors</span>
+  <span class="chevron">&#9662;</span>
+</div>
+
+<div class="toggle-grid options-panel" id="aggravatingFactorsPanel">
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Prolonged sitting</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Prolonged standing</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Weight bearing</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Stair climbing</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Running</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Lifting weights</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Cough or sneeze</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Gripping</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Repetitive movements/activities</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Overhead activities</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Squatting</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Deep breathe</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">End-range movement</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Walking</button>
+</div>
+
+         <div class="section-title collapsible-header" onclick="toggleOptionsPanel(this, 'relievingFactorsPanel')">
+  <span>Relieving Factors</span>
+  <span class="chevron">&#9662;</span>
+</div>
+
+<div class="toggle-grid options-panel" id="relievingFactorsPanel">
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Rest</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Activity modification</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Position change</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Immobilization (splint/sling/brace)</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Joint support</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Heat application</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Cold (ice) application</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Gentle movement</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Reduced weight-bearing</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Elevation</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Postural correction</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Avoiding aggravating activities</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Massage / soft tissue massage</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Stretching</button>
+  <button type="button" class="toggle-item" onclick="toggleOption(this)">Pain medication (analgesics/NSAIDs)</button>
+</div>
+
+         <div class="section-title">Type of Pain</div>
+
+<div class="tooltip-grid">
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Sharp Pain
+    <span class="tooltip-text">Sudden, intense, specific pain which feels like a piercing, stinging, or cut sensation.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Dull Pain
+    <span class="tooltip-text">Persistent pain which feels like a low level of squeezing, pressure, or heaviness in the area.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Diffuse Aching Pain
+    <span class="tooltip-text">A widespread ache which feels like general discomfort.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Dull Aching Pain
+    <span class="tooltip-text">Constant, sore, discomfort pain with low intensity.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Aching Pain
+    <span class="tooltip-text">Persistent soreness or discomfort pain with a heavy feeling.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Pressure Pain
+    <span class="tooltip-text">Feels like compression, heaviness, fullness, or increased pressure in the affected area.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Catching Pain
+    <span class="tooltip-text">A sudden painful sensation during movement, often with a feeling that the joint temporarily sticks or locks.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Intermittent Pain
+    <span class="tooltip-text">Pain that comes and goes rather than being continuously present, usually with mild intensity.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Intermittent Sharp Pain
+    <span class="tooltip-text">Episodes of sudden, intense sharp pain occurring at irregular intervals.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Throbbing Pain
+    <span class="tooltip-text">A rhythmic pulsating pain sensation that feels like heart pounding or beating.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" data-key="stabbing" onclick="toggleOption(this)">
+    Stabbing Pain
+    <span class="tooltip-text">Intense, piercing pain that feels like being poked with a sharp object.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Activity-Provoked Pain
+    <span class="tooltip-text">Pain that increases during specific movements, exercises, or physical activities.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Rotational Pain
+    <span class="tooltip-text">Pain triggered or worsened by twisting or rotational movements of a joint or body part.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" data-key="deep_aching" onclick="toggleOption(this)">
+    Deep Aching Pain
+    <span class="tooltip-text">Continuous pain perceived deep within muscles, joints, bones, or internal structures rather than near the skin surface.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Pulling Pain
+    <span class="tooltip-text">A sensation of tension or stretching within a structure, especially during movement.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" data-key="tingling" onclick="toggleOption(this)">
+    Tingling Pain
+    <span class="tooltip-text">An abnormal pins and needles sensation that may occur with nerve irritation or compression.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" data-key="burning" onclick="toggleOption(this)">
+    Burning Pain
+    <span class="tooltip-text">Hot, stinging, or burning quality, commonly associated with nerve involvement or inflammation.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" data-key="electric" onclick="toggleOption(this)">
+    Electric Shock-Like Pain
+    <span class="tooltip-text">Sudden, brief, intense pain resembling an electrical shock, often indicating nerve irritation.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Shooting Pain
+    <span class="tooltip-text">Rapidly traveling pain that moves along a limb or nerve pathway, often associated with nerve compression.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Cramping Pain
+    <span class="tooltip-text">Tight, squeezing pain caused by involuntary muscle contraction.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Pinching Pain
+    <span class="tooltip-text">Feeling as if tissues are being caught, squeezed, or compressed between two objects.</span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Weight-Bearing Pain
+    <span class="tooltip-text">Pain that occurs or increases when standing, walking, or loading a musculoskeletal joint.</span>
+  </button>
+
+</div>
+        </div>
+
+        <!-- NPRS -->
+        <!-- NPRS -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🔢</div>
+    <div>
+      <h2>NPRS Pain Score</h2>
+      <p>Numerical Pain Rating Scale from 0 to 10</p>
+    </div>
+  </div>
+
+  <div class="pain-scale-box nprs-card nprs-level-orange" id="nprsBox">
+    <div class="pain-score" id="nprsValue">5</div>
+    <div class="nprs-status" id="nprsStatus">Moderate Pain</div>
+
+    <input 
+      type="range" 
+      min="0" 
+      max="10" 
+      value="5" 
+      id="nprsScale" 
+      class="nprs-range"
+      oninput="updateNPRS()"
+    >
+
+    <div class="scale-labels">
+      <span>0 - No Pain</span>
+      <span>10 - Worst Pain</span>
+    </div>
+  </div>
+</div>
+
+       
+
+        <!-- SIN ASSESSMENT -->
+        <!-- SEVERITY / IRRITABILITY / NATURE -->
+<div class="card">
+
+  <div class="big-section-title">Severity</div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Effect on Activity</label>
+              <select id="effectOnActivity">
+                <option>No effect - can continue</option>
+                <option>Some pain - can continue</option>
+                <option>Must stop activity</option>
+                <option>Unable to perform activity</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Effect on Sleep</label>
+              <select id="effectOnSleep">
+                <option>No disturbance</option>
+                <option>Occasional waking</option>
+                <option>Frequent waking</option>
+                <option>Cannot sleep due to pain</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="big-section-title">Irritability</div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Pain Provoked By</label>
+              <select id="painProvokedBy">
+                <option>Major movement only</option>
+                <option>Moderate movement</option>
+                <option>Minimal movement</option>
+                <option>Resting pain</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Time Taken to Settle</label>
+              <select id="settleTime">
+                <option>Immediately</option>
+                <option>Less than 5 minutes</option>
+                <option>5 - 20 minutes</option>
+                <option>More than 20 minutes</option>
+                <option>Does not settle easily</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="big-section-title">Nature</div>
+
+          <div class="toggle-grid">
+            <button type="button" class="toggle-item" data-key="morning_stiffness" onclick="toggleOption(this); toggleMorningStiffness();">
+              Morning stiffness
+              <span class="tooltip-text">The feeling of difficulty or reduced ease of movement in a joint or muscle after waking up or after a prolonged period of rest. Patients often report that the affected area feels tight or stiff before they start moving.</span>
+            </button>
+            <button type="button" class="toggle-item" data-key="night_pain" onclick="toggleOption(this)">
+              Night pain
+              <span class="tooltip-text">Pain that occurs while resting at night or wakes the patient from sleep. It may make it difficult to fall asleep or remain asleep.</span>
+            </button>
+            <button type="button" class="toggle-item" data-key="relieved_by_rest" onclick="toggleOption(this)">
+              Relieved by rest
+              <span class="tooltip-text">The pain decreases or settles when the affected body part is rested and activities are reduced or stopped.</span>
+            </button>
+            <button type="button" class="toggle-item" data-key="worse_with_activity" onclick="toggleOption(this)">
+              Worse with activity
+              <span class="tooltip-text">Pain increases during or after movement, exercise, lifting, walking, climbing stairs, sports, or other physical activities.</span>
+            </button>
+            <button type="button" class="toggle-item" data-key="improves_with_activity" onclick="toggleOption(this)">
+              Improves with activity
+              <span class="tooltip-text">Pain or stiffness decreases after gentle movement or light exercise. Patients often feel stiff after resting but become more comfortable once they start moving.</span>
+            </button>
+            <button type="button" class="toggle-item" data-key="cough_sneeze" onclick="toggleOption(this)">
+              Cough / sneeze pain
+              <span class="tooltip-text">Pain that increases when coughing, sneezing, laughing forcefully, or straining.</span>
+            </button>
+          </div>
+
+          <div class="morning-box" id="morningStiffnessBox">
+            <label>Morning Stiffness Duration</label>
+            <select id="morningStiffDuration">
+              <option>Less than 10 minutes</option>
+              <option>10 - 30 minutes</option>
+              <option>30 - 60 minutes</option>
+              <option>More than 60 minutes</option>
+            </select>
+          </div>
+
+          <div class="big-section-title">Mechanism of Pain</div>
+
+<div class="tooltip-grid">
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Nociceptive Pain
+    <span class="tooltip-text">
+      Pain that occurs when body tissues such as muscles, tendons, ligaments, bones, joints, and fascia are injured, irritated, or inflamed. It is a protective mechanism of the body against tissue damage.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Neuropathic Pain
+    <span class="tooltip-text">
+      Pain caused by lesion, compression, or irritation of the nervous system, including the central nervous system and peripheral nervous system.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Nociplastic Pain
+    <span class="tooltip-text">
+      Pain that occurs when the body's pain system becomes sensitive and produces pain more easily and intensely, even though there may be little ongoing tissue damage present.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Mechanical Pain
+    <span class="tooltip-text">
+      Pain that is provoked, increased, or relieved by movement. It usually becomes worse when the body part is moved, loaded, or placed in certain positions, and may improve with rest or position change.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Inflammatory Pain
+    <span class="tooltip-text">
+      Pain caused by inflammation within tissues, joints, tendons, bursae, or other body structures. Inflammatory chemicals released by the body increase pain receptor sensitivity, resulting in pain and stiffness.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Referred Pain
+    <span class="tooltip-text">
+      Pain that is felt in an area different from the actual source of the problem. The brain interprets pain signals as coming from a different location than where the problem actually exists.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Radicular Pain
+    <span class="tooltip-text">
+      Pain caused by irritation, inflammation, or compression of a spinal nerve root. It may cause pain to travel from the spine into the arm or leg.
+    </span>
+  </button>
+
+  <button type="button" class="tooltip-option" onclick="toggleOption(this)">
+    Central Sensitization Pain
+    <span class="tooltip-text">
+      Pain that occurs when the body's pain system becomes overly sensitive and starts reacting more strongly than normal to pain signals.
+    </span>
+  </button>
+
+</div>
+        <div class="nav-footer">
+          <button class="btn secondary" onclick="goToStep(1)">← Back</button>
+          <button class="btn primary" onclick="validateAndGo(2, 3)">Next →</button>
+        </div>
+      </section>
+
+      <!-- PAGE 3 -->
+      <!-- PAGE 3 -->
+<section class="step-page" id="step3">
+
+  <!-- MAIN TITLE CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🦴</div>
+      <div>
+        <h2>Physical Assessment</h2>
+        <p>ROM assessment and strength testing</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROM ASSESSMENT -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📐</div>
+      <div>
+        <h2>ROM Assessment</h2>
+        <p>Record active range, passive range, pain and end feel</p>
+      </div>
+    </div>
+
+    <div id="romContainer">
+      <div class="assessment-row">
+        <div class="mini-grid">
+          <div class="form-group">
+            <label>ROM Assessment</label>
+            <div class="rom-movement-picker"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Active ROM</label>
+            <div class="rom-slider-wrap">
+              <input type="range" class="rom-arom" min="0" max="180" value="0" step="1" disabled
+                     oninput="updateROMSliderValue(this)">
+              <span class="rom-slider-value rom-arom-value">0</span>
+            </div>
+            <div class="rom-range-hint rom-arom-label"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Passive ROM</label>
+            <div class="rom-slider-wrap">
+              <input type="range" class="rom-prom" min="0" max="180" value="0" step="1" disabled
+                     oninput="updateROMSliderValue(this)">
+              <span class="rom-slider-value rom-prom-value">0</span>
+            </div>
+            <div class="rom-range-hint rom-prom-label"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Pain on Active Movement</label>
+            <select class="rom-active-pain">
+              <option>No pain</option>
+              <option>Mild pain</option>
+              <option>Moderate pain</option>
+              <option>Severe pain</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Pain on Passive Movement</label>
+            <select class="rom-passive-pain">
+              <option>No pain</option>
+              <option>Mild pain</option>
+              <option>Moderate pain</option>
+              <option>Severe pain</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>End Feel</label>
+            <select class="rom-endfeel">
+              <option>Select end feel</option>
+              <option>Normal</option>
+              <option>Hard</option>
+              <option>Firm</option>
+              <option>Soft</option>
+              <option>Empty</option>
+              <option>Muscle spasm</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Capsular Pattern</label>
+            <div class="radio-group">
+              <button type="button" class="radio-pill active" onclick="selectRadio(this)">No</button>
+              <button type="button" class="radio-pill rom-capsular-toggle" onclick="selectRadio(this)">Yes</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="add-btn" onclick="addROMAssessment()">+ Add ROM Assessment</button>
+  </div>
+
+  <!-- STRENGTH TESTING -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">💪</div>
+      <div>
+        <h2>Strength Testing / MMT</h2>
+        <p>Manual muscle testing and resisted movement response</p>
+      </div>
+    </div>
+
+    <div id="mmtContainer">
+      <div class="assessment-row">
+        <div class="mini-grid">
+          <div class="form-group">
+            <label>Muscle Group</label>
+            <input type="text" class="mmt-muscle" placeholder="e.g. Quadriceps, Deltoid, Hamstrings">
+          </div>
+
+          <div class="form-group">
+            <label>MMT Grade</label>
+            <select class="mmt-grade-select">
+              <option value="">Select grade</option>
+              <option value="0/5" title="No visible or palpable muscle contraction.">0/5 – No Contraction</option>
+              <option value="1/5" title="Flicker or palpable muscle contraction, but no joint movement.">1/5 – Trace</option>
+              <option value="2/5" title="Full range of motion with gravity eliminated.">2/5 – Poor</option>
+              <option value="3/5" title="Full range of motion against gravity, but no resistance.">3/5 – Fair</option>
+              <option value="4-/5" title="Full range of motion against gravity with slight resistance.">4-/5 – Good-</option>
+              <option value="4/5" title="Full range of motion against gravity with moderate resistance.">4/5 – Good</option>
+              <option value="4+/5" title="Full range of motion against gravity with strong resistance, but less than normal.">4+/5 – Good+</option>
+              <option value="5/5" title="Full range of motion against gravity with maximal resistance (normal muscle strength).">5/5 – Normal</option>
+            </select>
+            <small class="mmt-hint">Hover an option to see its full description</small>
+          </div>
+
+          <div class="form-group">
+            <label>Pain on Testing</label>
+            <div class="radio-group">
+              <button type="button" class="radio-pill active" onclick="selectRadio(this)">No</button>
+              <button type="button" class="radio-pill" onclick="selectRadio(this)">Yes</button>
+            </div>
+          </div>
+
+          
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="add-btn" onclick="addMMTAssessment()">+ Add Muscle Group</button>
+  </div>
+
+  <div class="nav-footer">
+    <button class="btn secondary" onclick="goToStep(2)">← Back</button>
+    <button class="btn primary" onclick="validateAndGo(3, 4)">Next →</button>
+  </div>
+</section>
+
+      <!-- PAGE 4 -->
+     <!-- PAGE 4 -->
+<section class="step-page" id="step4">
+
+  <!-- MAIN TITLE CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🚩</div>
+      <div>
+        <h2>Warning Signs and Flags</h2>
+        <p>Red flags, yellow flags and movement pain mapping</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RED FLAGS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🔴</div>
+      <div>
+        <h2>Red Flags</h2>
+        <p>Serious warning signs requiring medical attention</p>
+      </div>
+    </div>
+
+    <div class="toggle-grid">
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Unexplained weight loss</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Fever / infection signs</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">History of cancer</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Night pain not relieved by rest</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Recent major trauma</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Progressive neurological deficit</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Saddle anesthesia</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Bowel / bladder changes</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Bilateral pins and needles</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Constant severe pain</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Steroid use / osteoporosis</button>
+      <button type="button" class="toggle-item red-flag" onclick="toggleOption(this)">Dizziness / drop attacks</button>
+    </div>
+  </div>
+
+  <!-- YELLOW FLAGS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🟡</div>
+      <div>
+        <h2>Yellow Flags</h2>
+        <p>Psychosocial factors that may affect recovery</p>
+      </div>
+    </div>
+
+    <div class="toggle-grid">
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Fear avoidance</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Anxiety / stress</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Low mood</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Poor sleep</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Catastrophizing</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Passive coping</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Work-related stress</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Low confidence to move</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">High pain focus</button>
+      <button type="button" class="toggle-item yellow-flag" onclick="toggleOption(this)">Low social support</button>
+    </div>
+  </div>
+
+  <!-- MOVEMENT PAIN MAPPING -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🧭</div>
+      <div>
+        <h2>Movement Pain Mapping</h2>
+        <p>Select movement patterns that reproduce symptoms</p>
+      </div>
+    </div>
+
+    <div class="toggle-grid">
+      <button type="button" class="toggle-item movement-map" data-key="painful_arc_present" onclick="toggleOption(this)">Painful arc</button>
+      <button type="button" class="toggle-item movement-map" data-key="overhead_pain" onclick="toggleOption(this)">Overhead activity pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="difficulty_reaching_back" onclick="toggleOption(this)">Reaching behind back pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="cross_body_reach_pain" onclick="toggleOption(this)">Cross-body reach pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="stairs_pain" onclick="toggleOption(this)">Stair climbing pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="squatting_pain" onclick="toggleOption(this)">Squatting pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="walking_pain" onclick="toggleOption(this)">Walking pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="prolonged_sitting_pain" onclick="toggleOption(this)">Prolonged sitting pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="bending_pain" onclick="toggleOption(this)">Bending pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="lifting_pain" onclick="toggleOption(this)">Lifting pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="cough_sneeze" onclick="toggleOption(this)">Cough / sneeze increases pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="radiating_leg_pain" onclick="toggleOption(this)">Nerve stretch pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="locking" onclick="toggleOption(this)">Locking / clicking</button>
+      <button type="button" class="toggle-item movement-map" data-key="instability" onclick="toggleOption(this)">Giving way / instability</button>
+      <button type="button" class="toggle-item movement-map" data-key="first_step_pain" onclick="toggleOption(this)">Morning first-step pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="gripping_pain" onclick="toggleOption(this)">Grip pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="global_stiffness" onclick="toggleOption(this)">Stiffness in all directions</button>
+      <button type="button" class="toggle-item movement-map" data-key="difficulty_combing_hair" onclick="toggleOption(this)">Difficulty combing hair</button>
+      <button type="button" class="toggle-item movement-map" data-key="kicking_pain" onclick="toggleOption(this)">Kicking pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="throwing_pain" onclick="toggleOption(this)">Throwing pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="pushing_pain" onclick="toggleOption(this)">Pushing-off / calf pain</button>
+      <button type="button" class="toggle-item movement-map" data-key="shopping_cart_sign" onclick="toggleOption(this)">Relief leaning forward (shopping cart sign)</button>
+    </div>
+
+    
+  </div>
+
+  <div class="nav-footer">
+  <button class="btn secondary" onclick="goToStep(3)">← Back</button>
+
+  <div class="footer-actions">
+    <button class="btn success" onclick="validateAndGenerate()">Generate Assessment</button>
+  </div>
+</div>
+</section>
+
+<!-- CONFIRMATORY SPECIAL TESTS PAGE (shown only when the top two pattern-matched
+     diagnoses score too close together to call — the clinician performs the
+     listed special test(s) here and the result feeds back into the final
+     diagnosis before the report is generated) -->
+<section class="step-page report-page" id="stepConfirmTests">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🧪</div>
+      <div>
+        <h2>Confirmatory Special Tests</h2>
+        <p>Two diagnoses are scoring almost identically — perform the test(s) below to resolve which one it is</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmTiedSummary"></div>
+
+  <div class="confirm-tests-list" id="confirmTestsList"></div>
+
+  <div class="nav-footer">
+    <button class="btn secondary" onclick="goToStep(4)">← Back to Warning Signs</button>
+
+    <div class="footer-actions">
+      <button class="btn secondary" onclick="skipConfirmatoryTests()">Skip — use current best estimate</button>
+      <button class="btn success" onclick="submitConfirmatoryTests()">Submit &amp; Generate Final Assessment</button>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT PAGE (shown after clicking "Generate Assessment") -->
+<section class="step-page report-page" id="step5">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📄</div>
+      <div>
+        <h2>Assessment Report</h2>
+        <p>Pattern-matched diagnosis and clinical risk summary</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT BOX -->
+  <div class="result-box" id="resultBox">
+    <h2>Assessment Result</h2>
+
+    <div class="result-row">
+      <span>Risk Level</span>
+      <strong id="riskResult">Not generated</strong>
+    </div>
+
+    <div class="result-row">
+      <span>Selected Flags</span>
+      <strong id="flagResult">—</strong>
+    </div>
+
+    <div class="result-row">
+      <span>Recommendation</span>
+      <strong id="recommendationResult">—</strong>
+    </div>
+  </div>
+
+  <div class="nav-footer">
+    <button class="btn secondary" onclick="goToStep(4)">← Back to Warning Signs</button>
+
+    <div class="footer-actions">
+      <button class="btn success" onclick="viewDetailedReport()">🔍 View Detailed Report</button>
+      <button class="btn primary" onclick="savePatientRecord()">💾 Save Patient Record</button>
+      <button class="btn primary" onclick="printReport()">Print Assessment Result</button>
+    </div>
+  </div>
+</section>
+
+<!-- DETAILED ASSESSMENT RESULT PAGE (separate, in-depth breakdown shown
+     after clicking "View Detailed Report" on the report page above) -->
+<section class="step-page report-page detailed-report-page" id="step6">
+
+  <div id="detailedReportPrintArea">
+
+    <div class="card detail-header-card">
+      <div class="card-header">
+        <div class="card-icon">🩺</div>
+        <div>
+          <h2>Detailed Assessment Result</h2>
+          <p>Full clinical breakdown from the IATROS pattern-matching engine — diagnosis, differentials and staging</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT SUMMARY STRIP -->
+    <div class="card">
+      <div class="detail-strip" id="detailedPatientStripContent"></div>
+    </div>
+
+    <!-- RISK BANNER -->
+    <div class="detail-risk-banner" id="detailedRiskBanner"></div>
+
+    <!-- PRIMARY DIAGNOSIS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🎯</div>
+        <div>
+          <h2>Primary Diagnosis</h2>
+          <p>Pattern-matched diagnosis from ROM, strength and special test data</p>
+        </div>
+      </div>
+      <div id="detailedPrimaryDiagnosis"></div>
+    </div>
+
+    <!-- DIFFERENTIALS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🔀</div>
+        <div>
+          <h2>Differential Diagnoses</h2>
+          <p>Other patterns to rule out, ranked by confidence</p>
+        </div>
+      </div>
+      <div id="detailedDifferentials"></div>
+    </div>
+
+    <!-- TISSUE / SPECIAL TESTS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🧬</div>
+        <div>
+          <h2>Tissue Pattern &amp; Confirmatory Tests</h2>
+          <p>Magee-logic tissue classification and tests to confirm the diagnosis</p>
+        </div>
+      </div>
+      <div id="detailedTissueTests"></div>
+    </div>
+
+    <!-- REQUIRED CONFIRMATORY TESTS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">✅</div>
+        <div>
+          <h2>Required Confirmatory Tests</h2>
+          <p>Special tests needed to confirm the primary diagnosis and rule out differentials</p>
+        </div>
+      </div>
+      <div id="detailedRequiredTests"></div>
+    </div>
+
+    <!-- SAFETY FLAGS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🚩</div>
+        <div>
+          <h2>Safety Screening</h2>
+          <p>Red and yellow flags identified during the assessment</p>
+        </div>
+      </div>
+      <div id="detailedFlags"></div>
+    </div>
+
+    <!-- STAGE & TIMELINE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📈</div>
+        <div>
+          <h2>Stage &amp; Rehabilitation Timeline</h2>
+          <p>Current healing stage and expected progression</p>
+        </div>
+      </div>
+      <div id="detailedStage"></div>
+    </div>
+
+    <!-- FULL SOAP NOTE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📝</div>
+        <div>
+          <h2>Full Clinical Note</h2>
+          <p>Auto-generated SOAP-style summary for the patient record</p>
+        </div>
+      </div>
+      <pre class="detailed-soap-note" id="detailedSoapNote"></pre>
+    </div>
+
+  </div>
+
+  <div class="nav-footer">
+    <button class="btn secondary" onclick="goToStep(5)">← Back to Report</button>
+    <div class="footer-actions">
+      <button class="btn primary" onclick="printDetailedReport()">🖨 Print Detailed Report</button>
+    </div>
+  </div>
+</section>
+
+
+    </section>
+    <!-- ^ closes .form-area (was previously unclosed, causing the sidebar
+         and Patient Records panel to be nested inside .form-area — so hiding
+         .form-area to show Patient Records hid Patient Records too) -->
+
+    <!-- RIGHT SIDE SUMMARY -->
+    <aside class="sidebar">
+      <h3>Live Analysis</h3>
+
+      <div class="sin-box">
+        <div class="sin-label">Severity</div>
+        <div class="sin-value" id="sb-severity">—</div>
+      </div>
+      <div class="sin-box">
+        <div class="sin-label">Irritability</div>
+        <div class="sin-value" id="sb-irritability">—</div>
+      </div>
+      <div class="sin-box">
+        <div class="sin-label">Nature</div>
+        <div class="sin-value" id="sb-nature">—</div>
+      </div>
+      <div class="sin-box">
+        <div class="sin-label">Exam Vigor</div>
+        <div class="sin-value sin-value-small" id="sb-vigor">—</div>
+      </div>
+
+      <div class="sidebar-section-title">Tissue Involvement</div>
+
+      <div class="tissue-bars">
+        <div class="tissue-row">
+          <div class="tissue-name">Contractile</div>
+          <div class="tissue-bar-track"><div class="tissue-bar-fill" id="bar-contractile" style="width:0%;background:#2563eb"></div></div>
+          <div class="tissue-score" id="score-contractile">0</div>
+        </div>
+        <div class="tissue-row">
+          <div class="tissue-name">Non-Contract.</div>
+          <div class="tissue-bar-track"><div class="tissue-bar-fill" id="bar-non_contractile" style="width:0%;background:#10b981"></div></div>
+          <div class="tissue-score" id="score-non_contractile">0</div>
+        </div>
+        <div class="tissue-row">
+          <div class="tissue-name">Capsular</div>
+          <div class="tissue-bar-track"><div class="tissue-bar-fill" id="bar-capsular" style="width:0%;background:#f59e0b"></div></div>
+          <div class="tissue-score" id="score-capsular">0</div>
+        </div>
+        <div class="tissue-row">
+          <div class="tissue-name">Neural</div>
+          <div class="tissue-bar-track"><div class="tissue-bar-fill" id="bar-neural" style="width:0%;background:#7c3aed"></div></div>
+          <div class="tissue-score" id="score-neural">0</div>
+        </div>
+        <div class="tissue-row">
+          <div class="tissue-name">Inflammatory</div>
+          <div class="tissue-bar-track"><div class="tissue-bar-fill" id="bar-inflammatory" style="width:0%;background:#ef4444"></div></div>
+          <div class="tissue-score" id="score-inflammatory">0</div>
+        </div>
+      </div>
+
+      <div class="sidebar-info-box">
+        <div class="sin-label">Pattern Match</div>
+        <div id="sb-painType">—</div>
+      </div>
+
+      <div class="sidebar-info-box">
+        <div class="sin-label">Features Fit</div>
+        <div id="sb-featuresFit">✓ Pending assessment</div>
+      </div>
+    </aside>
+
+    <!-- PATIENT RECORDS PANEL (local data storage) -->
+    <section class="patients-panel" id="patientsPanel">
+      <div class="card patients-toolbar-card">
+        <div class="card-header">
+          <div class="card-icon">📁</div>
+          <div>
+            <h2>Patient Records</h2>
+            <p>Saved assessments are stored in Supabase for the logged-in student. Local backup is also kept in this browser.</p>
+          </div>
+        </div>
+        <div class="patients-toolbar">
+          <div class="form-group patients-search-group">
+            <label>Search Patients</label>
+            <input type="text" id="patientSearchInput" placeholder="Search by name, patient ID or risk level" oninput="renderPatientList()">
+          </div>
+
+          <div class="patients-toolbar-actions">
+            <button type="button" class="btn secondary" onclick="startNewPatient()">+ New Patient</button>
+            <button type="button" class="btn secondary" onclick="exportAllPatients()">⬇ Export All (JSON)</button>
+            <label class="btn secondary import-label">
+              ⬆ Import JSON
+              <input type="file" id="importPatientsInput" accept="application/json" onchange="importPatients(event)" hidden>
+            </label>
+            <button type="button" class="btn danger" onclick="clearAllPatients()">🗑 Clear All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="patient-list" id="patientListContainer">
+        <div class="empty-state">No saved patients yet. Fill the assessment and click “Save Patient” to store a record.</div>
+      </div>
+    </section>
+
+    <!-- PATIENT DETAIL VIEW MODAL -->
+    <div class="patient-modal-overlay" id="patientModalOverlay" onclick="closePatientModal(event)">
+      <div class="patient-modal" onclick="event.stopPropagation()">
+        <button type="button" class="patient-modal-close" onclick="closePatientModal()">✕</button>
+        <div id="patientModalContent"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
